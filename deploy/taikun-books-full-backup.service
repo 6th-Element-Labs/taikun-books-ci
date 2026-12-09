@@ -1,0 +1,20 @@
+[Unit]
+Description=Encrypted off-host Books recovery
+After=network-online.target taikun-books.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/taikun-books/current
+EnvironmentFile=/etc/taikun-books.env
+EnvironmentFile=/etc/taikun-books-fleet-readiness.env
+EnvironmentFile=/etc/taikun-books-recovery.env
+ExecStart=/bin/bash deploy/upload-full-backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/taikun-books
+MemoryMax=256M
+TimeoutStartSec=15min

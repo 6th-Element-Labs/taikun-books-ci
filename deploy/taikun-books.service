@@ -1,0 +1,30 @@
+[Unit]
+Description=Taikun Books accounting API, MCP and web service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=taikun-books
+Group=taikun-books
+WorkingDirectory=/opt/taikun-books/current
+EnvironmentFile=/etc/taikun-books.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=384
+Environment=TZ=UTC
+ExecStart=/usr/local/bin/node dist/server.cjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/taikun-books
+MemoryHigh=512M
+MemoryMax=640M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

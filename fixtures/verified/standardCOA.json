@@ -1,0 +1,130 @@
+{
+  "Assets": {
+    "Current Assets": {
+      "Petty Cash": {
+        "accountType": "Cash"
+      },
+      "Bank Accounts": {
+        "accountType": "Bank",
+        "isGroup": true
+      },
+      "Accounts Receivable": {
+        "accountType": "Receivable"
+      },
+      "Prepaid Expenses": {},
+      "Inventory": {
+        "Inventory Asset": {
+          "accountType": "Stock"
+        },
+        "accountType": "Stock"
+      },
+      "Other Current Assets": {
+        "isGroup": true
+      },
+      "Temporary Opening": {
+        "accountType": "Temporary"
+      }
+    },
+    "Fixed Assets": {
+      "Computers and Equipment": {
+        "accountType": "Fixed Asset"
+      },
+      "Furniture and Fixtures": {
+        "accountType": "Fixed Asset"
+      },
+      "Accumulated Depreciation": {
+        "accountType": "Accumulated Depreciation"
+      }
+    },
+    "rootType": "Asset"
+  },
+  "Liabilities": {
+    "Current Liabilities": {
+      "Accounts Payable": {
+        "accountType": "Payable"
+      },
+      "Credit Cards": {
+        "isGroup": true
+      },
+      "Sales Tax Payable": {
+        "accountType": "Tax"
+      },
+      "Payroll Liabilities": {},
+      "Accrued Expenses": {},
+      "Stock Received But Not Billed": {
+        "accountType": "Stock Received But Not Billed"
+      }
+    },
+    "Long-term Liabilities": {
+      "Notes Payable": {}
+    },
+    "rootType": "Liability"
+  },
+  "Equity": {
+    "Capital Stock": {
+      "accountType": "Equity"
+    },
+    "Owner Draws": {
+      "accountType": "Equity"
+    },
+    "Owner Contributions": {
+      "accountType": "Equity"
+    },
+    "Dividends Paid": {
+      "accountType": "Equity"
+    },
+    "Opening Balance Equity": {
+      "accountType": "Equity"
+    },
+    "Retained Earnings": {
+      "accountType": "Equity"
+    },
+    "rootType": "Equity"
+  },
+  "Income": {
+    "Service Revenue": {},
+    "Product Sales": {},
+    "Other Income": {
+      "Interest Income": {},
+      "Discounts": {
+        "accountType": "Income Account"
+      }
+    },
+    "rootType": "Income"
+  },
+  "Expenses": {
+    "Cost of Sales": {
+      "Cost of Goods Sold": {
+        "accountType": "Cost of Goods Sold"
+      },
+      "Stock Adjustment": {
+        "accountType": "Stock Adjustment"
+      },
+      "Expenses Included In Valuation": {
+        "accountType": "Expenses Included In Valuation"
+      }
+    },
+    "Operating Expenses": {
+      "Bank Fees": {},
+      "Cloud and Software": {},
+      "Contractors": {},
+      "Depreciation": {
+        "accountType": "Depreciation"
+      },
+      "Insurance": {},
+      "Legal and Professional": {},
+      "Meals and Entertainment": {},
+      "Office Expenses": {},
+      "Rent": {},
+      "Travel": {},
+      "Utilities": {},
+      "Payroll Expense": {},
+      "Write Off": {},
+      "Round Off": {
+        "accountType": "Round Off"
+      },
+      "Exchange Gain/Loss": {}
+    },
+    "rootType": "Expense"
+  }
+}

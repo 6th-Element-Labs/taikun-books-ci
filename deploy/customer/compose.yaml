@@ -1,0 +1,29 @@
+services:
+  books:
+    build:
+      context: ../..
+      dockerfile: deploy/customer/Dockerfile
+      args:
+        BOOKS_REVISION: ${BOOKS_RELEASE_SHA:?Use the Books instance command}
+    environment:
+      BOOKS_INSTANCE_ID: ${BOOKS_CUSTOMER_ID:?Use the Books instance command}
+      BOOKS_BIND_HOST: 0.0.0.0
+      BOOKS_ORIGIN: ${BOOKS_CUSTOMER_ORIGIN:?Use the Books instance command}
+      BOOKS_LOGIN_DOMAINS: ${BOOKS_CUSTOMER_DOMAINS:-}
+      BOOKS_PUBLIC_SIGNUP: "0"
+    ports:
+      - "127.0.0.1:${BOOKS_CUSTOMER_PORT:?Use the Books instance command}:8140"
+    volumes:
+      - ledger:/var/lib/books
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get('http://127.0.0.1:8140/readyz',{headers:{host:new URL(process.env.BOOKS_ORIGIN).host}},r=>{r.resume();if(r.statusCode!==200)process.exitCode=1}).on('error',()=>{process.exitCode=1})"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  ledger:

@@ -1,0 +1,11 @@
+[Unit]
+Description=Five-minute inbound mail poll for Taikun Books
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target
