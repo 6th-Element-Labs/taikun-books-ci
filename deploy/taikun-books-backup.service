@@ -1,0 +1,19 @@
+[Unit]
+Description=Verified daily SQLite backup for Taikun Books
+After=taikun-books.service
+
+[Service]
+Type=oneshot
+User=taikun-books
+Group=taikun-books
+WorkingDirectory=/opt/taikun-books/current
+EnvironmentFile=/etc/taikun-books.env
+ExecStart=/usr/local/bin/node scripts/taikun/backup.mjs
+ExecStartPost=/usr/bin/find /var/lib/taikun-books/backups -maxdepth 1 -type f -name taikun-*.sqlite* -mtime +14 -delete
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/taikun-books
+MemoryMax=96M

@@ -1,0 +1,4 @@
+Name,Role,"Default Account","Outstanding Amount",Currency,Email,Phone,Address,"Created By","Modified By",Created,Modified
+Party.name,Party.role,Party.defaultAccount,Party.outstandingAmount,Party.currency,Party.email,Party.phone,Party.address,Party.createdBy,Party.modifiedBy,Party.created,Party.modified
+Randoe,Both,,0,USD,ran@doe.example,,,,test@example.com,test@example.com,2026-01-09T04:58:16.050Z,2026-01-09T10:46:46.128Z
+Lordham,Customer,Accounts Receivable,0,USD,lo@example.com,,,,test@example.com,test@example.com,2026-02-04T06:35:19.404Z,2026-02-04T17:05:42.976Z

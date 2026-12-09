@@ -1,0 +1,72 @@
+{
+  "name": "taikun-books",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless Frappe Books accounting with HTTP, MCP and a Tabler web client",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22 <26"
+  },
+  "scripts": {
+    "build": "node scripts/taikun/build.mjs",
+    "start": "node dist/server.cjs",
+    "dev": "npm run build && npm start",
+    "typecheck": "tsc --project server/tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.cjs",
+    "test:upstream": "node scripts/taikun/upstream-tests.mjs",
+    "check": "npm run typecheck && npm test && npm run test:upstream",
+    "ci:public": "node scripts/taikun/public-ci.mjs",
+    "ci:record": "node scripts/taikun/record-ci.mjs",
+    "test:browser": "node scripts/taikun/browser-check.mjs",
+    "backup:full": "node scripts/taikun/backup-full.mjs",
+    "restore:full": "node scripts/taikun/restore-full.mjs",
+    "backup": "node scripts/taikun/backup.mjs",
+    "restore": "node scripts/taikun/restore.mjs",
+    "handoff": "node scripts/taikun/handoff.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@univerjs/core": "1.6.3",
+    "@univerjs/docs": "1.6.3",
+    "@univerjs/engine-formula": "1.6.3",
+    "@univerjs/engine-render": "1.6.3",
+    "@univerjs/sheets": "1.6.3",
+    "@univerjs/sheets-formula": "1.6.3",
+    "@univerjs/sheets-numfmt": "1.6.3",
+    "better-sqlite3": "^12.6.2",
+    "exceljs": "4.4.0",
+    "express": "^5.2.1",
+    "fs-extra": "^11.3.4",
+    "knex": "^3.1.0",
+    "lodash": "^4.18.1",
+    "luxon": "^3.7.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "pesa": "^1.1.12",
+    "proper-lockfile": "^4.1.2",
+    "vue": "^3.5.30",
+    "yauzl": "3.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.19.15",
+    "@types/proper-lockfile": "^4.1.4",
+    "@types/yauzl": "2.10.3",
+    "@univerjs/preset-sheets-core": "1.6.3",
+    "@univerjs/presets": "1.6.3",
+    "dotenv": "^16.6.1",
+    "esbuild": "^0.27.3",
+    "playwright": "^1.55.1",
+    "prettier": "^3.9.6",
+    "tape": "^5.9.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    }
+  }
+}

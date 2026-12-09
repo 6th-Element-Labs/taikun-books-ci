@@ -1,0 +1,19 @@
+[Unit]
+Description=Poll books@ inbound mail through the running Taikun Books process
+After=taikun-books.service
+Wants=taikun-books.service
+
+[Service]
+Type=oneshot
+User=taikun-books
+Group=taikun-books
+WorkingDirectory=/opt/taikun-books/current
+EnvironmentFile=-/etc/taikun-books.env
+ExecStart=/bin/bash /opt/taikun-books/current/deploy/poll-inbox.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/taikun-books
+MemoryMax=32M
