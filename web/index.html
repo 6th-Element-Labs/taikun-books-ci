@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Taikun Books</title>
+    <link rel="icon" href="/static/taikun-favicon.png" />
+    <script src="/static/appearance.js"></script>
+    <link rel="stylesheet" href="/static/vendor/tabler-1.8.1/tabler.min.css" />
+    <link rel="stylesheet" href="/static/vendor/tabler-1.8.1/tabler-themes.min.css" />
+    <link rel="stylesheet" href="/static/vendor/tabler/css/tabler-icons.min.css" />
+    <link rel="stylesheet" href="/static/taikun-tabler.css" />
+    <link rel="stylesheet" href="/static/taikun-ui.css" />
+    <link rel="stylesheet" href="/static/books.css" />
+  </head>
+  <body>
+    <div id="login" class="page page-center">
+      <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+          <img
+            src="/static/taikun-mark.svg"
+            alt="Taikun"
+            width="160"
+            height="160"
+            class="img-fluid"
+          />
+        </div>
+        <div id="login-card" class="card card-md">
+          <div class="card-body">
+            <h2 class="h2 text-center mb-4">Login to your account</h2>
+            <div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+            <form id="login-form" autocomplete="off" novalidate>
+              <div class="mb-3">
+                <label class="form-label" for="login-email">Email address</label>
+                <input
+                  id="login-email"
+                  type="text"
+                  class="form-control"
+                  placeholder="your@email.com"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="login-password">
+                  Password
+                  <span class="form-label-description">
+                    <a href="#forgot" id="forgot-link">I forgot password</a>
+                  </span>
+                </label>
+                <div class="input-group input-group-flat">
+                  <input
+                    id="login-password"
+                    type="password"
+                    class="form-control"
+                    placeholder="Your password"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <span class="input-group-text">
+                    <a href="#" class="link-secondary" id="toggle-login-password" title="Show password"
+                      ><i class="ti ti-eye" aria-hidden="true"></i
+                    ></a>
+                  </span>
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-check">
+                  <input id="login-remember" type="checkbox" class="form-check-input" />
+                  <span class="form-check-label">Remember me on this device</span>
+                </label>
+              </div>
+              <div class="form-footer">
+                <button id="login-btn" type="submit" class="btn btn-primary w-100">Sign in</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="forgot-card" class="card card-md" hidden>
+          <form id="forgot-form" class="card-body" autocomplete="off" novalidate>
+            <h2 class="card-title text-center mb-4">Forgot password?</h2>
+            <p class="text-secondary text-center mb-4">
+              Enter your email address and we'll send you a link to reset your password.
+            </p>
+            <div id="forgot-error" class="alert alert-danger d-none" role="alert"></div>
+            <div class="mb-3">
+              <label class="form-label required" for="forgot-email">Email address</label>
+              <input
+                type="email"
+                id="forgot-email"
+                class="form-control"
+                placeholder="your@email.com"
+                autocomplete="username"
+                required
+              />
+            </div>
+            <div class="form-footer">
+              <button type="submit" id="forgot-btn" class="btn btn-primary w-100">
+                Send Reset Link
+              </button>
+            </div>
+          </form>
+          <div id="forgot-success" class="card-body text-center" hidden>
+            <h2 class="h2 mb-3">Check your email</h2>
+            <p class="text-secondary mb-3">
+              If an account exists for <strong id="forgot-sent-email"></strong>, you'll receive a
+              password reset link shortly.
+            </p>
+            <p class="text-secondary small mb-4">
+              The link will expire in 1 hour. Check your spam folder if you don't see it.
+            </p>
+            <a href="#login" class="btn btn-outline-primary">Return to Sign In</a>
+          </div>
+        </div>
+        <div id="reset-card" class="card card-md" hidden>
+          <form id="reset-form" class="card-body" autocomplete="off" novalidate>
+            <h2 class="card-title text-center mb-4">Reset password</h2>
+            <p class="text-secondary text-center mb-4">
+              Choose a new password. Minimum 10 characters.
+            </p>
+            <div id="reset-error" class="alert alert-danger d-none" role="alert"></div>
+            <div class="mb-3">
+              <label class="form-label required" for="reset-password">New password</label>
+              <input
+                type="password"
+                id="reset-password"
+                class="form-control"
+                autocomplete="new-password"
+                minlength="10"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label required" for="reset-confirm">Confirm password</label>
+              <input
+                type="password"
+                id="reset-confirm"
+                class="form-control"
+                autocomplete="new-password"
+                minlength="10"
+                required
+              />
+            </div>
+            <div class="form-footer">
+              <button type="submit" id="reset-btn" class="btn btn-primary w-100">Reset Password</button>
+            </div>
+          </form>
+          <div id="reset-success" class="card-body text-center" hidden>
+            <h2 class="h2 mb-3">Password reset</h2>
+            <p class="text-secondary mb-4">
+              Your password has been changed. Sign in with your new password.
+            </p>
+            <a href="#login" id="reset-signin" class="btn btn-primary">Sign in</a>
+          </div>
+        </div>
+        <div id="signup-card" class="card card-md" hidden>
+          <form id="signup-form" class="card-body" autocomplete="off" novalidate>
+            <h2 class="card-title text-center mb-4">Create your account</h2>
+            <div id="signup-error" class="alert alert-danger d-none" role="alert"></div>
+            <div class="mb-3">
+              <label class="form-label required" for="signup-name">Full Name</label>
+              <input
+                type="text"
+                id="signup-name"
+                class="form-control"
+                placeholder="John Smith"
+                required
+                minlength="2"
+                maxlength="100"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label required" for="signup-email">Email address</label>
+              <input
+                type="email"
+                id="signup-email"
+                class="form-control"
+                placeholder="john@company.com"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label required" for="signup-password">Password</label>
+              <div class="input-group input-group-flat">
+                <input
+                  type="password"
+                  id="signup-password"
+                  class="form-control"
+                  placeholder="Minimum 10 characters"
+                  required
+                  minlength="10"
+                  autocomplete="new-password"
+                />
+                <span class="input-group-text">
+                  <a href="#" class="link-secondary" id="toggle-signup-password" title="Show password"
+                    ><i class="ti ti-eye" aria-hidden="true"></i
+                  ></a>
+                </span>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label required" for="signup-confirm">Confirm Password</label>
+              <input
+                type="password"
+                id="signup-confirm"
+                class="form-control"
+                placeholder="Re-enter password"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-check">
+                <input type="checkbox" id="signup-agree" class="form-check-input" required />
+                <span class="form-check-label">I agree to create a receipts account on these books.</span>
+              </label>
+            </div>
+            <div class="form-footer">
+              <button type="submit" id="signup-btn" class="btn btn-primary w-100">Create Account</button>
+            </div>
+          </form>
+        </div>
+        <form id="accept-form" class="card card-md" hidden>
+          <div class="card-body">
+            <h2 class="card-title text-center mb-4">Accept invitation</h2>
+            <p class="text-secondary">Set your password to join this company.</p>
+            <label class="form-label" for="accept-password">Password</label>
+            <input
+              class="form-control"
+              type="password"
+              id="accept-password"
+              autocomplete="new-password"
+              required
+            />
+            <label class="form-label mt-3" for="accept-name">Display name</label>
+            <input class="form-control" type="text" id="accept-name" autocomplete="name" />
+            <button class="btn btn-primary w-100 mt-3" type="submit">Accept invitation</button>
+            <p id="accept-error" class="text-danger mt-3" role="alert"></p>
+          </div>
+        </form>
+        <div id="login-switch" class="text-center text-secondary mt-3">
+          Don't have account yet? <a href="#signup">Sign up</a>
+        </div>
+        <div id="signup-switch" class="text-center text-secondary mt-3" hidden>
+          Already have an account? <a href="#login">Sign in</a>
+        </div>
+        <div id="forgot-switch" class="text-center text-secondary mt-3" hidden>
+          Remember your password? <a href="#login">Sign in</a>
+        </div>
+      </div>
+    </div>
+    <div id="app" class="page" hidden>
+      <header id="books-navbar" class="navbar navbar-expand-lg d-print-none">
+        <div class="container-fluid px-lg-4">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#books-navigation" aria-controls="books-navigation"
+            aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <a class="navbar-brand d-inline-flex gap-2" id="books-home" href="#overview" aria-label="Taikun Books home">
+            <span class="books-mark" aria-hidden="true"></span>
+            <span>Taikun Books</span>
+          </a>
+          <div class="books-nav-tools ms-auto d-flex align-items-center gap-1">
+            <span id="company-label" class="books-company small text-truncate"></span>
+            <button class="btn btn-sm books-nav-button" type="button" data-bs-toggle="offcanvas"
+              data-bs-target="#books-customize" aria-controls="books-customize">
+              <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+              Customize
+            </button>
+            <button class="btn btn-sm books-nav-button" type="button" id="sign-out" aria-label="Sign out" title="Sign out" hidden>
+              <i class="ti ti-logout" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div id="books-navigation" class="collapse navbar-collapse">
+            <nav class="navbar-nav" aria-label="Accounting navigation">
+              <a class="nav-link" href="#overview" data-nav="overview">
+                <i class="ti ti-layout-dashboard nav-link-icon" aria-hidden="true"></i>
+                Overview
+              </a>
+              <div class="nav-item dropdown" data-nav-group>
+                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                  id="books-accounting-toggle" aria-expanded="false" aria-controls="books-accounting-menu">
+                  <i class="ti ti-book nav-link-icon" aria-hidden="true"></i>
+                  Accounting
+                </button>
+                <div class="dropdown-menu" id="books-accounting-menu" aria-labelledby="books-accounting-toggle">
+                  <a class="dropdown-item" href="#records/Party" data-nav="Party">
+                    <i class="ti ti-users me-2" aria-hidden="true"></i>
+                    Contacts
+                  </a>
+                  <a class="dropdown-item" href="#records/SalesInvoice" data-nav="SalesInvoice">
+                    <i class="ti ti-file-invoice me-2" aria-hidden="true"></i>
+                    Invoices
+                  </a>
+                  <a class="dropdown-item" href="#records/PurchaseInvoice" data-nav="PurchaseInvoice">
+                    <i class="ti ti-receipt me-2" aria-hidden="true"></i>
+                    Bills
+                  </a>
+                  <a class="dropdown-item" href="#records/Payment" data-nav="Payment">
+                    <i class="ti ti-credit-card me-2" aria-hidden="true"></i>
+                    Payments
+                  </a>
+                  <a class="dropdown-item" href="#records/JournalEntry" data-nav="JournalEntry">
+                    <i class="ti ti-notebook me-2" aria-hidden="true"></i>
+                    Journals
+                  </a>
+                  <a class="dropdown-item" href="#records/Account" data-nav="Account">
+                    <i class="ti ti-list-tree me-2" aria-hidden="true"></i>
+                    Accounts
+                  </a>
+                  <a class="dropdown-item" href="#records/Item" data-nav="Item">
+                    <i class="ti ti-box me-2" aria-hidden="true"></i>
+                    Items
+                  </a>
+                </div>
+              </div>
+              <div class="nav-item dropdown" data-nav-group>
+                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                  id="books-banking-toggle" aria-expanded="false" aria-controls="books-banking-menu">
+                  <i class="ti ti-building-bank nav-link-icon" aria-hidden="true"></i>
+                  Banking
+                </button>
+                <div class="dropdown-menu" id="books-banking-menu" aria-labelledby="books-banking-toggle">
+                  <a class="dropdown-item" href="#bank" data-nav="bank">
+                    <i class="ti ti-building-bank me-2" aria-hidden="true"></i>
+                    Bank
+                  </a>
+                  <a class="dropdown-item" href="#reconcile" data-nav="reconcile">
+                    <i class="ti ti-scale me-2" aria-hidden="true"></i>
+                    Reconcile
+                  </a>
+                </div>
+              </div>
+              <a class="nav-link" href="#receipts" data-nav="receipts">
+                <i class="ti ti-receipt-2 nav-link-icon" aria-hidden="true"></i>
+                Receipts
+              </a>
+              <a class="nav-link" href="#reports" data-nav="reports">
+                <i class="ti ti-chart-bar nav-link-icon" aria-hidden="true"></i>
+                Reports
+              </a>
+              <a class="nav-link" href="#planning" data-nav="planning">
+                <i class="ti ti-chart-line nav-link-icon" aria-hidden="true"></i>
+                Planning
+              </a>
+              <div class="nav-item dropdown" data-nav-group>
+                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                  id="books-workspace-toggle" aria-expanded="false" aria-controls="books-workspace-menu">
+                  <i class="ti ti-briefcase nav-link-icon" aria-hidden="true"></i>
+                  Workspace
+                </button>
+                <div class="dropdown-menu" id="books-workspace-menu" aria-labelledby="books-workspace-toggle">
+                  <a class="dropdown-item" href="#inbox" data-nav="inbox">
+                    <i class="ti ti-inbox me-2" aria-hidden="true"></i>
+                    Inbox
+                  </a>
+                  <a class="dropdown-item" href="#connections" data-nav="connections">
+                    <i class="ti ti-plug me-2" aria-hidden="true"></i>
+                    Connections
+                  </a>
+                  <a class="dropdown-item" href="#activity" data-nav="activity">
+                    <i class="ti ti-history me-2" aria-hidden="true"></i>
+                    Activity
+                  </a>
+                  <a class="dropdown-item" href="#users" data-nav="users">
+                    <i class="ti ti-users me-2" aria-hidden="true"></i>
+                    Users
+                  </a>
+                  <a class="dropdown-item" href="#settings" data-nav="settings">
+                    <i class="ti ti-settings me-2" aria-hidden="true"></i>
+                    Settings
+                  </a>
+                  <a class="dropdown-item" href="#account" data-nav="account">
+                    <i class="ti ti-user me-2" aria-hidden="true"></i>
+                    My account
+                  </a>
+                </div>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </header>
+      <div id="workspace" class="page-wrapper">
+        <main id="content" class="container-xl books-main" tabindex="-1"></main>
+      </div>
+      <div class="offcanvas offcanvas-start offcanvas-floating" tabindex="-1"
+        id="books-customize" aria-labelledby="books-customize-title">
+        <div class="offcanvas-header">
+          <h2 class="offcanvas-title" id="books-customize-title">Customize</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body border-top">
+          <fieldset class="mb-4">
+            <legend class="form-label">Navigation layout</legend>
+            <div class="form-selectgroup">
+              <label class="form-selectgroup-item">
+                <input type="radio" name="navbar-position" value="horizontal" class="form-selectgroup-input" checked />
+                <span class="form-selectgroup-label"><i class="ti ti-layout-navbar me-1" aria-hidden="true"></i> Top</span>
+              </label>
+              <label class="form-selectgroup-item">
+                <input type="radio" name="navbar-position" value="vertical" class="form-selectgroup-input" />
+                <span class="form-selectgroup-label"><i class="ti ti-layout-sidebar me-1" aria-hidden="true"></i> Sidebar</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="mb-4">
+            <label class="form-label" for="books-color-scheme">Color scheme</label>
+            <select class="form-select" id="books-color-scheme" name="scheme">
+              <option value="auto">System</option>
+              <option value="light" selected>Light</option>
+              <option value="dark">Dark</option>
+              <option value="dark-nav">Dark navigation</option>
+              <option value="colored">Accent navigation</option>
+            </select>
+          </div>
+          <fieldset class="mb-4">
+            <legend class="form-label">Accent color</legend>
+            <div class="d-flex flex-wrap gap-2">
+              <label class="form-colorinput" title="Books green">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="books" aria-label="Books green" checked />
+                <span class="form-colorinput-color books-accent"></span>
+              </label>
+              <label class="form-colorinput" title="Blue">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="blue" aria-label="Blue" />
+                <span class="form-colorinput-color bg-blue"></span>
+              </label>
+              <label class="form-colorinput" title="Azure">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="azure" aria-label="Azure" />
+                <span class="form-colorinput-color bg-azure"></span>
+              </label>
+              <label class="form-colorinput" title="Indigo">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="indigo" aria-label="Indigo" />
+                <span class="form-colorinput-color bg-indigo"></span>
+              </label>
+              <label class="form-colorinput" title="Purple">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="purple" aria-label="Purple" />
+                <span class="form-colorinput-color bg-purple"></span>
+              </label>
+              <label class="form-colorinput" title="Pink">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="pink" aria-label="Pink" />
+                <span class="form-colorinput-color bg-pink"></span>
+              </label>
+              <label class="form-colorinput" title="Red">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="red" aria-label="Red" />
+                <span class="form-colorinput-color bg-red"></span>
+              </label>
+              <label class="form-colorinput" title="Orange">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="orange" aria-label="Orange" />
+                <span class="form-colorinput-color bg-orange"></span>
+              </label>
+              <label class="form-colorinput" title="Yellow">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="yellow" aria-label="Yellow" />
+                <span class="form-colorinput-color bg-yellow"></span>
+              </label>
+              <label class="form-colorinput" title="Lime">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="lime" aria-label="Lime" />
+                <span class="form-colorinput-color bg-lime"></span>
+              </label>
+              <label class="form-colorinput" title="Green">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="green" aria-label="Green" />
+                <span class="form-colorinput-color bg-green"></span>
+              </label>
+              <label class="form-colorinput" title="Teal">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="teal" aria-label="Teal" />
+                <span class="form-colorinput-color bg-teal"></span>
+              </label>
+              <label class="form-colorinput" title="Cyan">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="cyan" aria-label="Cyan" />
+                <span class="form-colorinput-color bg-cyan"></span>
+              </label>
+              <label class="form-colorinput" title="Inverted">
+                <input type="radio" class="form-colorinput-input" name="theme-primary" value="inverted" aria-label="Inverted" />
+                <span class="form-colorinput-color bg-dark"></span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="mb-4">
+            <label class="form-label" for="books-font-family">Font family</label>
+            <select class="form-select" id="books-font-family" name="theme-font">
+              <option value="sans-serif">Sans-serif</option>
+              <option value="serif">Serif</option>
+              <option value="monospace">Monospace</option>
+              <option value="comic">Comic</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="books-base-palette">Base palette</label>
+            <select class="form-select" id="books-base-palette" name="theme-base">
+              <option value="slate">Slate</option>
+              <option value="gray">Gray</option>
+              <option value="zinc">Zinc</option>
+              <option value="neutral">Neutral</option>
+              <option value="stone">Stone</option>
+              <option value="mist" selected>Mist</option>
+            </select>
+          </div>
+        </div>
+        <div class="offcanvas-footer border-top d-flex gap-2">
+          <button type="button" class="btn flex-fill" id="books-reset-appearance">Reset to defaults</button>
+          <button type="button" class="btn btn-primary flex-fill" data-bs-dismiss="offcanvas">Done</button>
+        </div>
+      </div>
+    </div>
+    <div id="notice" class="books-notice alert" role="status" hidden></div>
+    <script src="/static/vendor/tabler-1.8.1/tabler.min.js" defer></script>
+    <script src="/static/planning.js" defer></script>
+    <script src="/static/planning-workbooks.js" defer></script>
+    <script src="/static/planning-cycle.js" defer></script>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

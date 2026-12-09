@@ -1,0 +1,10 @@
+name: Canonical source notice
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Run npm run ci:public from the exact reviewed source. Public CI publishes taikun-books-ci/gate on the private canonical SHA.'
