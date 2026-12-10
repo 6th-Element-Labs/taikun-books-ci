@@ -1,0 +1,11 @@
+.git
+.github
+**/node_modules
+**/dist
+**/.data
+**/.env*
+**/*.env
+**/*.token
+**/*.sqlite*
+**/log_creds.txt
+**/.evidence

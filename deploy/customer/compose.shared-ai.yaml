@@ -1,0 +1,5 @@
+services:
+  books:
+    env_file:
+      - ${BOOKS_CUSTOMER_DIR:?Use the Books instance command}/books-ai.env
+      - ${BOOKS_CUSTOMER_DIR:?Use the Books instance command}/shared-ai.env

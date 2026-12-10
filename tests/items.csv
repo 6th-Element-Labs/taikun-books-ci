@@ -1,0 +1,4 @@
+Item Name,Description,Unit Type,Type,For,Sales Acc.,Purchase Acc.,Tax,Rate,HSN/SAC,Barcode,Track Item,Created By,Modified By,Created,Modified
+Item.name,Item.description,Item.unit,Item.itemType,Item.for,Item.incomeAccount,Item.expenseAccount,Item.tax,Item.rate,Item.hsnCode,Item.barcode,Item.trackItem,Item.createdBy,Item.modifiedBy,Item.created,Item.modified
+Final Item,A final item,Unit,Product,Both,Product Sales,Stock Received But Not Billed,,500,,,1,test@example.com,test@example.com,2026-01-31T06:46:00.200Z,2026-01-31T06:46:00.200Z
+Test One,A sellable item,Unit,Product,Both,Product Sales,Cost of Goods Sold,,200,,,0,test@example.com,test@example.com,2026-01-09T10:46:02.217Z,2026-01-09T10:46:02.217Z

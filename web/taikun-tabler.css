@@ -1,0 +1,65 @@
+/* ============================================================================
+   taikun-tabler.css  —  THE single design-token source for Taikun Books.
+   ----------------------------------------------------------------------------
+   Sets ONLY Tabler's own --tblr-* custom properties + a small --tk-* radius
+   scale. NO custom classes, NO component CSS — that lives in taikun-ui.css (the
+   polish layer). Load AFTER tabler.min.css and BEFORE taikun-ui.css on every
+   page. This is the ONLY place brand :root tokens are declared — the old
+   duplicate :root in taikun-ui.css §1, the css/taikun-tabler.css copy, and the
+   taikun-tokens.css copy were removed 2026-06-17 to kill the load-order bug
+   (whichever sheet loaded last used to silently decide canvas/border/radius).
+   Brand color can be swapped here or at runtime via the theme switcher.
+   ============================================================================ */
+:root{
+  --books-green:#2ca01c;
+  --tblr-primary-text-emphasis:var(--tblr-primary-text, var(--tblr-primary));
+
+  /* radius scale — components reference these tokens, never hardcode a radius */
+  --tk-radius-sm:.5rem;
+  --tk-radius:.65rem;
+  --tk-radius-lg:.9rem;
+  --tblr-border-radius:.65rem;
+  --tblr-border-radius-lg:.85rem;
+
+  /* crisp type */
+  --tblr-font-sans-serif:'Inter Var','Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+
+/* The default accent uses the Books brand. Other accents come from Tabler. */
+:root[data-bs-theme-primary="books"]{
+  --tblr-primary:var(--books-green);
+  --tblr-primary-rgb:44,160,28;
+  --tblr-primary-fg:#101114;
+  --tblr-primary-text:#237b16;
+}
+:root[data-bs-theme-primary="books"][data-bs-theme="dark"]{
+  --tblr-primary-text:#81d66f;
+}
+
+/* ---- One posture palette for every page (thin-client plan, Phase 3). ----
+   The server sends posture_presentation {dot_class, text_class, badge_class}
+   built from these class names; pages place them verbatim. Retune activity
+   colours HERE only. Wording lives server-side in posture_word(). */
+:root {
+  --tk-posture-flowing: #d63939;   /* Active — house alarm red */
+  --tk-posture-quiet: #f59f00;     /* Inactive, no rate — amber */
+  --tk-posture-closed: #2fb344;    /* Nubo end reported — green */
+  --tk-posture-unknown: #f59f00;
+  --tk-posture-meter-missing: #6c7a91;
+}
+.posture-dot { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
+.posture-flowing { background: var(--tk-posture-flowing); }
+.posture-quiet { background: var(--tk-posture-quiet); }
+.posture-closed { background: var(--tk-posture-closed); }
+.posture-unknown { background: var(--tk-posture-unknown); }
+.posture-meter_missing { background: var(--tk-posture-meter-missing); }
+.posture-text-flowing { color: var(--tk-posture-flowing); }
+.posture-text-quiet { color: var(--tk-posture-quiet); }
+.posture-text-closed { color: var(--tk-posture-closed); }
+.posture-text-unknown { color: var(--tk-posture-unknown); }
+.posture-text-meter_missing { color: var(--tk-posture-meter-missing); }
+.posture-badge-flowing { background: color-mix(in srgb, var(--tk-posture-flowing) 12%, transparent); color: var(--tk-posture-flowing); }
+.posture-badge-quiet { background: color-mix(in srgb, var(--tk-posture-quiet) 12%, transparent); color: var(--tk-posture-quiet); }
+.posture-badge-closed { background: color-mix(in srgb, var(--tk-posture-closed) 12%, transparent); color: var(--tk-posture-closed); }
+.posture-badge-unknown { background: color-mix(in srgb, var(--tk-posture-unknown) 12%, transparent); color: var(--tk-posture-unknown); }
+.posture-badge-meter_missing { background: color-mix(in srgb, var(--tk-posture-meter-missing) 12%, transparent); color: var(--tk-posture-meter-missing); }

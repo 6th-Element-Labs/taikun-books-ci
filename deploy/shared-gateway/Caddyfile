@@ -1,0 +1,23 @@
+books-inference.taikunai.com {
+  @readiness {
+    method GET
+    path /readyz
+  }
+  handle @readiness {
+    reverse_proxy 127.0.0.1:14001
+  }
+  @completion {
+    method POST
+    path /v1/chat/completions
+    remote_ip __BOOKS_CALLER_IPS__
+  }
+  handle @completion {
+    request_body {
+      max_size 26MB
+    }
+    reverse_proxy 127.0.0.1:14001
+  }
+  handle {
+    respond 404
+  }
+}

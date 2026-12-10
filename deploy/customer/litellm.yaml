@@ -1,0 +1,22 @@
+model_list:
+  - model_name: books-receipt
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 12
+      max_retries: 0
+      max_completion_tokens: 1024
+
+litellm_settings:
+  telemetry: false
+  turn_off_message_logging: true
+  set_verbose: false
+  redact_user_api_key_info: true
+
+router_settings:
+  num_retries: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  disable_spend_logs: true
+  disable_error_logs: true

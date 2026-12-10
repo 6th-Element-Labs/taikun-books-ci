@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# See docs/CUSTOMER-INSTANCE.md.
+set -euo pipefail
+umask 077
+
+deploy=$(cd "$(dirname "$0")" && pwd -P)
+repo=$(cd "$deploy/../.." && pwd -P)
+command_error() { printf '%s\n' "$*" >&2; exit 1; }
+
+if [[ $# -lt 2 ]]; then
+  command_error "Usage: $0 <instance-directory> {init ID PORT [HTTPS-ORIGIN [LOGIN-DOMAINS]]|up|connect-openai|check-ai|disconnect-ai|invite-owner EMAIL|owner-key|status}"
+fi
+state=$1
+action=$2
+shift 2
+
+if [[ $action == init ]]; then
+  [[ $# -ge 2 && $# -le 4 ]] || command_error 'Supply ID and local PORT, with optional HTTPS-ORIGIN and LOGIN-DOMAINS.'
+  id=$1 port=$2
+  origin=${3:-http://127.0.0.1:$port}
+  domains=${4:-}
+  [[ $id =~ ^[a-z0-9][a-z0-9-]{1,39}$ ]] || command_error 'Use a 2–40 character company ID with lowercase letters, digits and dashes.'
+  [[ $port =~ ^[1-9][0-9]{3,4}$ ]] && (( port >= 1024 && port <= 65535 )) || command_error 'Use a local port in the range 1024–65535.'
+  [[ $origin == "http://127.0.0.1:$port" || $origin =~ ^https://[a-z0-9][a-z0-9.-]*(:[1-9][0-9]{0,4})?$ ]] || command_error 'Use a lowercase HTTPS origin with no path, or the default loopback origin.'
+  [[ -z $domains || $domains =~ ^[a-z0-9.-]+(,[a-z0-9.-]+)*$ ]] || command_error 'Supply comma-separated lowercase login domains.'
+  parent=$(cd "$(dirname "$state")" && pwd -P)
+  state=$parent/$(basename "$state")
+  case "$state/" in "$repo/"*) command_error 'Use a private instance directory outside the source checkout.' ;; esac
+  [[ ! -e $state && ! -L $state ]] || command_error 'The instance directory already exists.'
+  gateway_key=$(openssl rand -hex 32)
+  ai_secret=$(openssl rand -hex 32)
+  project="books-$id-$(openssl rand -hex 6)"
+  mkdir -m 0700 "$state"
+  printf '%s\n' "$id" "$port" "$origin" "$domains" "$project" > "$state/instance"
+  printf 'BOOKS_LLM_API_KEY=sk-%s\nBOOKS_AI_SECRET_KEY=%s\n' "$gateway_key" "$ai_secret" > "$state/books-ai.env"
+  printf 'LITELLM_MASTER_KEY=sk-%s\nLITELLM_LOG=CRITICAL\n' "$gateway_key" > "$state/gateway.env"
+  printf 'Initialized %s at %s.\n' "$id" "$origin"
+  exit
+fi
+
+[[ -r $state/instance ]] || command_error 'Use an initialized instance directory.'
+export BOOKS_CUSTOMER_DIR
+BOOKS_CUSTOMER_DIR=$(cd "$state" && pwd -P)
+{
+  read -r BOOKS_CUSTOMER_ID
+  read -r BOOKS_CUSTOMER_PORT
+  read -r BOOKS_CUSTOMER_ORIGIN
+  read -r BOOKS_CUSTOMER_DOMAINS
+  read -r project
+} < "$BOOKS_CUSTOMER_DIR/instance"
+export BOOKS_CUSTOMER_ID BOOKS_CUSTOMER_PORT BOOKS_CUSTOMER_ORIGIN BOOKS_CUSTOMER_DOMAINS
+BOOKS_RELEASE_SHA=$(git -C "$repo" rev-parse HEAD)
+if [[ -n $(git -C "$repo" status --porcelain --untracked-files=normal) ]]; then
+  BOOKS_RELEASE_SHA="local-$BOOKS_RELEASE_SHA"
+fi
+export BOOKS_RELEASE_SHA
+gateway="$BOOKS_CUSTOMER_DIR/gateway.env"
+shared_gateway="$BOOKS_CUSTOMER_DIR/shared-ai.env"
+compose() {
+  local -a files=(-f "$deploy/compose.yaml")
+  if [[ -f $shared_gateway ]]; then
+    files+=(-f "$deploy/compose.shared-ai.yaml")
+  elif [[ -f $gateway ]]; then
+    files+=(-f "$deploy/compose.ai.yaml")
+  fi
+  "${BOOKS_CONTAINER_ENGINE:-docker}" compose -p "$project" "${files[@]}" "$@"
+}
+
+lock_configuration() {
+  mkdir "$BOOKS_CUSTOMER_DIR/.config-lock" 2>/dev/null || command_error 'An instance update is already in progress.'
+  trap 'rmdir "$BOOKS_CUSTOMER_DIR/.config-lock"' EXIT
+}
+
+require_completed_update() {
+  [[ ! -e $gateway.previous && ! -e $gateway.new ]] || command_error 'An interrupted update needs recovery. See the instance guide.'
+}
+
+if [[ $action == invite-owner ]]; then
+  [[ $# == 1 ]] || command_error 'Supply the first owner’s work email.'
+else
+  [[ $# == 0 ]] || command_error 'This instance command takes no arguments.'
+fi
+
+case $action in
+  invite-owner)
+    lock_configuration
+    compose exec -T books node dist/server.cjs invite-owner "$1"
+    ;;
+  up)
+    lock_configuration
+    require_completed_update
+    compose up -d --build --wait --wait-timeout 180 --remove-orphans
+    printf 'Books is ready at %s.\n' "$BOOKS_CUSTOMER_ORIGIN"
+    ;;
+  connect-openai)
+    if grep -q '^BOOKS_AI_SECRET_KEY=' "$BOOKS_CUSTOMER_DIR/books-ai.env"; then
+      command_error 'Open Workspace → Connections in Books to test and save your OpenAI key.'
+    fi
+    lock_configuration
+    [[ -t 0 ]] || command_error 'Enter the OpenAI project API key from a private terminal.'
+    IFS= read -rsp 'OpenAI project API key: ' key
+    printf '\n'
+    [[ $key =~ ^sk-[A-Za-z0-9_-]+$ ]] && (( ${#key} >= 19 && ${#key} <= 515 )) || command_error 'Enter a valid OpenAI project API key.'
+    IFS='=' read -r _ gateway_key < "$BOOKS_CUSTOMER_DIR/books-ai.env"
+    # Keep the original private config until the new route passes a synthetic call.
+    require_completed_update
+    if [[ -f $gateway ]]; then cp -p "$gateway" "$gateway.previous"; fi
+    printf 'OPENAI_API_KEY=%s\nLITELLM_MASTER_KEY=%s\nLITELLM_LOG=CRITICAL\n' "$key" "$gateway_key" > "$gateway.new"
+    unset key gateway_key
+    mv -f "$gateway.new" "$gateway"
+    if compose up -d --wait --wait-timeout 180 --remove-orphans && compose exec -T books node probe.mjs; then
+      rm -f "$gateway.previous"
+    else
+      if [[ -f $gateway.previous ]]; then mv -f "$gateway.previous" "$gateway"; else rm -f "$gateway"; fi
+      compose up -d --wait --wait-timeout 180 --remove-orphans || command_error 'AI verification failed and the previous configuration requires a restart. Run up.'
+      command_error 'AI verification failed. The previous configuration was restored.'
+    fi
+    ;;
+  check-ai)
+    [[ -f $gateway || -f $shared_gateway ]] || command_error 'AI extraction is disconnected.'
+    if grep -q '^BOOKS_AI_SECRET_KEY=' "$BOOKS_CUSTOMER_DIR/books-ai.env"; then
+      compose exec -T books node dist/server.cjs check-ai
+    else
+      compose exec -T books node probe.mjs
+    fi
+    ;;
+  disconnect-ai)
+    if grep -q '^BOOKS_AI_SECRET_KEY=' "$BOOKS_CUSTOMER_DIR/books-ai.env"; then
+      command_error 'Open Workspace → Connections in Books to disconnect your OpenAI key.'
+    fi
+    lock_configuration
+    require_completed_update
+    rm -f "$gateway"
+    compose up -d --wait --wait-timeout 180 --remove-orphans
+    printf 'AI extraction is disconnected.\n'
+    ;;
+  owner-key)
+    compose exec -T books cat /var/lib/books/owner.token
+    ;;
+  status)
+    compose ps
+    ;;
+  *)
+    command_error 'Unknown instance command.'
+    ;;
+esac

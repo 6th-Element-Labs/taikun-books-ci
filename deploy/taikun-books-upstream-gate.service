@@ -1,0 +1,23 @@
+[Unit]
+Description=Taikun Books loopback upstream connection gate
+After=network.target
+
+[Service]
+Type=simple
+User=taikun-books
+Group=taikun-books
+ExecStart=/usr/local/bin/node /opt/taikun-books/ingress/upstream-gate.mjs
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=/var/lib/taikun-books /etc/taikun-books.env
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryHigh=48M
+MemoryMax=64M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

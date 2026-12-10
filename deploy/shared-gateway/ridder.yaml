@@ -1,0 +1,152 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Shared Books LiteLLM gateway host, transport and recovery
+Parameters:
+  ImageId:
+    Type: AWS::EC2::Image::Id
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  PublicSubnet:
+    Type: AWS::EC2::Subnet::Id
+Resources:
+  Recovery:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration: { Status: Enabled }
+  RecoveryPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Recovery
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: RequireTLS
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt Recovery.Arn
+              - !Sub '${Recovery.Arn}/*'
+            Condition:
+              Bool: { 'aws:SecureTransport': false }
+  OperatorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal: { Service: ec2.amazonaws.com }
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+      Policies:
+        - PolicyName: GatewayArtifactAndRecovery
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject]
+                Resource:
+                  - !Sub '${Recovery.Arn}/release/*'
+                  - !Sub '${Recovery.Arn}/backup/*'
+              - Effect: Allow
+                Action: [s3:PutObject]
+                Resource: !Sub '${Recovery.Arn}/backup/*'
+  OperatorProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref OperatorRole]
+  WebIngress:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Public TLS inference ingress. Operator access via SSM.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: '0.0.0.0/0' }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0' }
+  HostTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref ImageId
+        InstanceType: t4g.medium
+        CreditSpecification: { CpuCredits: standard }
+        IamInstanceProfile: { Arn: !GetAtt OperatorProfile.Arn }
+        MetadataOptions:
+          HttpTokens: required
+          HttpPutResponseHopLimit: 1
+          HttpEndpoint: enabled
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs:
+              DeleteOnTermination: true
+              Encrypted: true
+              VolumeSize: 32
+              VolumeType: gp3
+        TagSpecifications:
+          - ResourceType: volume
+            Tags:
+              - { Key: Name, Value: books-inference-root }
+              - { Key: Product, Value: Books }
+              - { Key: Instance, Value: shared-gateway }
+        UserData:
+          Fn::Base64: |
+            #!/bin/bash
+            set -euo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -o DPkg::Lock::Timeout=180 -o Acquire::Retries=3 update
+            apt-get -o DPkg::Lock::Timeout=180 -o Acquire::Retries=3 install -y docker.io docker-compose-v2 caddy awscli jq ca-certificates curl
+            systemctl enable --now docker
+            systemctl stop caddy
+            if systemctl list-unit-files snap.amazon-ssm-agent.amazon-ssm-agent.service | grep -q '^snap.amazon-ssm-agent'; then
+              systemctl enable --now snap.amazon-ssm-agent.amazon-ssm-agent.service
+            elif systemctl list-unit-files amazon-ssm-agent.service | grep -q '^amazon-ssm-agent'; then
+              systemctl enable --now amazon-ssm-agent.service
+            else
+              snap install amazon-ssm-agent --classic
+            fi
+  Host:
+    Type: AWS::EC2::Instance
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref HostTemplate
+        Version: !GetAtt HostTemplate.LatestVersionNumber
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref PublicSubnet
+          GroupSet: [!Ref WebIngress]
+          AssociatePublicIpAddress: true
+      Tags:
+        - { Key: Name, Value: books-inference }
+        - { Key: Product, Value: Books }
+        - { Key: Instance, Value: shared-gateway }
+        - { Key: Environment, Value: production }
+  Address:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - { Key: Name, Value: books-inference }
+  AddressAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt Address.AllocationId
+      InstanceId: !Ref Host
+Outputs:
+  InstanceId: { Value: !Ref Host }
+  IPv4: { Value: !Ref Address }
+  RecoveryBucket: { Value: !Ref Recovery }
+  SecurityGroup: { Value: !Ref WebIngress }

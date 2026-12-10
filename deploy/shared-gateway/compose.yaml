@@ -1,0 +1,41 @@
+services:
+  database:
+    image: postgres:16.13-alpine@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
+    env_file: /etc/books-inference/database.env
+    volumes:
+      - meter:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "litellm", "-d", "litellm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.113.1@sha256:e66ca4822ce39747f4e27137370bc426d49432d5f0097ea23dfc4aafa4980aab
+    env_file: /etc/books-inference/gateway.env
+    command: ["--config", "/etc/books-inference/litellm.yaml", "--host", "0.0.0.0", "--port", "4000"]
+    volumes:
+      - ./litellm.yaml:/etc/books-inference/litellm.yaml:ro
+    ports: ["127.0.0.1:14000:4000"]
+    depends_on:
+      database: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 35
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+  ingress:
+    image: node:22.23.2-bookworm-slim@sha256:48e4b67d85f87bd551df43704e24d252f56cc5f8e9718841aace50f19948f0f9
+    user: node
+    command: ["node", "/app/ingress.mjs"]
+    volumes:
+      - ./ingress.mjs:/app/ingress.mjs:ro
+    ports: ["127.0.0.1:14001:4001"]
+    depends_on:
+      litellm: { condition: service_healthy }
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  meter:
